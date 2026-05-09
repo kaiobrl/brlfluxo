@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KaioBrl | Fluxo de Atendimento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0a0a0f;
+            --secondary: #00ff88;
+            --accent: #ff00ff;
+            --highlight: #00d4ff;
+            --text: #ffffff;
+            --muted: #6b7280;
+            --glow-secondary: 0 0 20px #00ff88, 0 0 40px #00ff8855;
+            --glow-accent: 0 0 20px #ff00ff, 0 0 40px #ff00ff55;
+            --glow-highlight: 0 0 20px #00d4ff, 0 0 40px #00d4ff55;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--primary);
+            color: var(--text);
+            overflow-x: hidden;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--secondary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            mix-blend-mode: difference;
+        }
+
+        .cursor.hover {
+            transform: scale(2);
+            border-color: var(--accent);
+        }
+
+        /* Canvas Particles */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: linear-gradient(180deg, rgba(10,10,15,0.9) 0%, transparent 100%);
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--secondary);
+            text-shadow: var(--glow-secondary);
+            letter-spacing: 4px;
+        }
+
+        .logo span {
+            color: var(--accent);
+            text-shadow: var(--glow-accent);
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            margin-left: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s;
+            box-shadow: var(--glow-secondary);
+        }
+
+        nav a:hover {
+            color: var(--secondary);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 20px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 8vw, 6rem);
+            font-weight: 900;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .glitch {
+            position: relative;
+            animation: glitch 2s infinite;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            color: var(--secondary);
+            animation: glitch-1 0.3s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+        }
+
+        .glitch::after {
+            color: var(--accent);
+            animation: glitch-2 0.3s infinite;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            92% { transform: translate(-2px, 2px); }
+            94% { transform: translate(2px, -2px); }
+            96% { transform: translate(-2px, -2px); }
+            98% { transform: translate(2px, 2px); }
+        }
+
+        @keyframes glitch-1 {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(3px, -3px); }
+            60% { transform: translate(-3px, -3px); }
+            80% { transform: translate(3px, 3px); }
+        }
+
+        @keyframes glitch-2 {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(3px, -3px); }
+            40% { transform: translate(-3px, 3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(-3px, -3px); }
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            color: var(--muted);
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 16px 48px;
+            background: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: none;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--secondary);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .cta-btn:hover {
+            color: var(--primary);
+            box-shadow: var(--glow-secondary);
+        }
+
+        .cta-btn:hover::before {
+            left: 0;
+        }
+
+        /* Fluxo Section */
+        .fluxo {
+            padding: 100px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: var(--highlight);
+            text-shadow: var(--glow-highlight);
+        }
+
+        .fluxo-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .fluxo-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .flow-line {
+            stroke: var(--secondary);
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            filter: drop-shadow(0 0 10px var(--secondary));
+        }
+
+        .flow-line.animated {
+            animation: flowDash 3s linear forwards infinite;
+        }
+
+        @keyframes flowDash {
+            to { stroke-dashoffset: 0; }
+        }
+
+        .nodes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: none;
+            transition: transform 0.3s;
+        }
+
+        .node:hover {
+            transform: translateY(-10px);
+        }
+
+        .node-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid var(--secondary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: var(--glow-secondary);
+            transition: all 0.3s;
+        }
+
+        .node:hover .node-circle {
+            background: var(--secondary);
+            transform: scale(1.1);
+        }
+
+        .node-circle::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .node-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--secondary);
+        }
+
+        .node:hover .node-number {
+            color: var(--primary);
+        }
+
+        .node-label {
+            margin-top: 15px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text);
+            text-align: center;
+            max-width: 120px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 10, 15, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            border: 2px solid var(--secondary);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            transform: scale(0.8);
+            transition: transform 0.3s;
+            box-shadow: var(--glow-secondary);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            color: var(--muted);
+            cursor: none;
+            transition: color 0.3s;
+        }
+
+        .modal-close:hover {
+            color: var(--accent);
+        }
+
+        .modal h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            text-shadow: var(--glow-secondary);
+        }
+
+        .modal p {
+            color: var(--muted);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .modal-details {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .modal-detail {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--secondary);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .modal-detail span {
+            color: var(--secondary);
+        }
+
+        /* Services Section */
+        .services {
+            padding: 100px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .service-card {
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 100%);
+            border: 1px solid var(--muted);
+            border-radius: 20px;
+            padding: 40px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--accent) 100%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 0;
+        }
+
+        .service-card:hover {
+            border-color: var(--secondary);
+            transform: translateY(-10px);
+            box-shadow: var(--glow-secondary);
+        }
+
+        .service-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .service-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            color: var(--text);
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .service-card p {
+            color: var(--muted);
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Contact Section */
+        .contact {
+            padding: 100px 40px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 15px 20px;
+            background: #0f0f1a;
+            border: 2px solid var(--muted);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: var(--glow-secondary);
+        }
+
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .submit-btn {
+            padding: 18px 48px;
+            background: var(--secondary);
+            border: none;
+            border-radius: 10px;
+            color: var(--primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: none;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: var(--accent);
+            box-shadow: var(--glow-accent);
+            transform: translateY(-5px);
+        }
+
+        /* Footer */
+        footer {
+            padding: 40px;
+            text-align: center;
+            border-top: 1px solid var(--muted);
+            position: relative;
+            z-index: 1;
+        }
+
+        footer p {
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        footer a {
+            color: var(--secondary);
+            text-decoration: none;
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .nodes-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+
+            .logo {
+                font-size: 1.5rem;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+
+            .nodes-grid {
+                grid-template-columns: 1fr;
+                max-width: 300px;
+                margin: 0 auto;
+            }
+
+            .fluxo-container {
+                padding-bottom: 50px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cursor" id="cursor"></div>
+    <canvas id="particles"></canvas>
+
+    <header>
+        <div class="logo">KAIO<span>BRL</span></div>
+        <nav>
+            <a href="#fluxo">Fluxo</a>
+            <a href="#servicos">Serviços</a>
+            <a href="#contato">Contato</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1 class="glitch" data-text="DESENVOLVEDOR WEB">DESENVOLVEDOR WEB</h1>
+        <p>Transformando ideias em realidade digital. Veja como funciona meu processo de atendimento.</p>
+        <a href="#fluxo" class="cta-btn">Ver Fluxo</a>
+    </section>
+
+    <section class="fluxo" id="fluxo">
+        <h2 class="section-title reveal">FLUXO DE ATENDIMENTO</h2>
+        <div class="fluxo-container">
+            <svg class="fluxo-svg" viewBox="0 0 1200 600">
+                <path class="flow-line animated" d="M100 100 L300 100 L300 150 L500 150 L500 200 L700 200 L700 250 L900 250 L900 300 L900 400 L700 400 L700 500 L500 500 L500 450 L300 450 L300 500 L100 500" />
+            </svg>
+            <div class="nodes-grid">
+                <div class="node reveal" data-step="1">
+                    <div class="node-circle">
+                        <span class="node-number">01</span>
+                    </div>
+                    <span class="node-label">Primeiro Contato</span>
+                </div>
+                <div class="node reveal" data-step="2">
+                    <div class="node-circle">
+                        <span class="node-number">02</span>
+                    </div>
+                    <span class="node-label">Análise do Projeto</span>
+                </div>
+                <div class="node reveal" data-step="3">
+                    <div class="node-circle">
+                        <span class="node-number">03</span>
+                    </div>
+                    <span class="node-label">Proposta Comercial</span>
+                </div>
+                <div class="node reveal" data-step="4">
+                    <div class="node-circle">
+                        <span class="node-number">04</span>
+                    </div>
+                    <span class="node-label">Aprovação</span>
+                </div>
+                <div class="node reveal" data-step="5">
+                    <div class="node-circle">
+                        <span class="node-number">05</span>
+                    </div>
+                    <span class="node-label">Desenvolvimento</span>
+                </div>
+                <div class="node reveal" data-step="6">
+                    <div class="node-circle">
+                        <span class="node-number">06</span>
+                    </div>
+                    <span class="node-label">Revisão</span>
+                </div>
+                <div class="node reveal" data-step="7">
+                    <div class="node-circle">
+                        <span class="node-number">07</span>
+                    </div>
+                    <span class="node-label">Entrega</span>
+                </div>
+                <div class="node reveal" data-step="8">
+                    <div class="node-circle">
+                        <span class="node-number">08</span>
+                    </div>
+                    <span class="node-label">Suporte Pós-venda</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="services" id="servicos">
+        <h2 class="section-title reveal">SERVIÇOS</h2>
+        <div class="services-grid">
+            <div class="service-card reveal">
+                <div class="service-icon">🚀</div>
+                <h3>Desenvolvimento Web</h3>
+                <p>Sites institucionais, blogs e portais personalizados com as mais recentes tecnologias.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">🛒</div>
+                <h3>E-commerce</h3>
+                <p>Lojas virtuais completas com pagamento seguro, gestão de estoque e experiência premium.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">📱</div>
+                <h3>Landing Pages</h3>
+                <p>Páginas de alta conversão otimizadas para capturar leads e vender produtos.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">⚙️</div>
+                <h3>Sistemas Customizados</h3>
+                <p>Desenvolvimento sob medida para automatizar processos e resolver problemas específicos.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">🔍</div>
+                <h3>Otimização SEO</h3>
+                <p>Melhoria no posicionamento do seu site nos mecanismos de busca com técnicas avançadas.</p>
+            </div>
+            <div class="service-card reveal">
+                <div class="service-icon">🛠️</div>
+                <h3>Manutenção</h3>
+                <p>Suporte contínuo, atualizações de segurança e melhorias constantes no seu projeto.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact" id="contato">
+        <h2 class="section-title reveal">ENTRE EM CONTATO</h2>
+        <form class="contact-form reveal">
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" placeholder="Seu nome" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" placeholder="seu@email.com" required>
+            </div>
+            <div class="form-group">
+                <label>WhatsApp</label>
+                <input type="tel" placeholder="(00) 00000-0000">
+            </div>
+            <div class="form-group">
+                <label>Tipo de Projeto</label>
+                <select>
+                    <option value="">Selecione...</option>
+                    <option value="site">Site Institucional</option>
+                    <option value="ecommerce">E-commerce</option>
+                    <option value="landing">Landing Page</option>
+                    <option value="sistema">Sistema Personalizado</option>
+                    <option value="outro">Outro</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Mensagem</label>
+                <textarea placeholder="Conte-me sobre seu projeto..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Enviar Mensagem</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>© 2026 KaioBrl | Desenvolvedor Web <a href="#">Top 1%</a></p>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <span class="modal-close" id="modalClose">&times;</span>
+            <h2 id="modalTitle">Título</h2>
+            <p id="modalDesc">Descrição</p>
+            <div class="modal-details">
+                <div class="modal-detail"><span>Prazo:</span> <span id="modalPrazo">-</span></div>
+                <div class="modal-detail"><span>Etapa:</span> <span id="modalEtapa">-</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Step Data
+        const stepsData = {
+            1: {
+                title: "Primeiro Contato",
+                description: "Você entra em contato via formulário, WhatsApp ou redes sociais. Nessa etapa, preciso entender a ideia geral do projeto, objetivos e necessidades.",
+                prazo: "1-2 dias",
+                etapa: "Início"
+            },
+            2: {
+                title: "Análise do Projeto",
+                description: "Realizo um briefing detalhado para entender sua audiência, funcionalidades necessárias, referências visuais e requisitos técnicos do projeto.",
+                prazo: "2-3 dias",
+                etapa: "Briefing"
+            },
+            3: {
+                title: "Proposta Comercial",
+                description: "Elaboro uma proposta clara com escopo do projeto, cronograma detalhado, tecnologias utilizadas e investimento necessário.",
+                prazo: "1-2 dias",
+                etapa: "Planejamento"
+            },
+            4: {
+                title: "Aprovação",
+                description: "Você analisa a proposta, ajusta se necessário e assinamos o contrato. Com tudo alinhado, inicio o desenvolvimento com total clareza.",
+                prazo: "1-5 dias",
+                etapa: "Contrato"
+            },
+            5: {
+                title: "Desenvolvimento",
+                description: "Código limpo, moderno e responsivo. Utilizo as melhores práticas de desenvolvimento com Git, testes e versionamento.",
+                prazo: "7-30 dias",
+                etapa: "Build"
+            },
+            6: {
+                title: "Revisão",
+                description: "Apresento o projeto para testes. Você verifica funcionalidades, design e faz ajustes necessários até a aprovação final.",
+                prazo: "3-7 dias",
+                etapa: "QA"
+            },
+            7: {
+                title: "Entrega",
+                description: "Deploy do projeto, configuração de domínio, entrega de documentação completa e tutorial de uso da plataforma.",
+                prazo: "1-2 dias",
+                etapa: "Launch"
+            },
+            8: {
+                title: "Suporte Pós-venda",
+                description: "Periodo de suporte para ajustes finos, dúvidas e manutenção. Garantia de 30 dias inclusa para correções.",
+                prazo: "30+ dias",
+                etapa: "Manutenção"
+            }
+        };
+
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 10 + 'px';
+            cursor.style.top = e.clientY - 10 + 'px';
+        });
+
+        document.querySelectorAll('a, button, .node, .service-card, input, textarea, select').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // Particles Canvas
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 50;
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2 + 1;
+                this.color = Math.random() > 0.5 ? '#00ff88' : '#ff00ff';
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Modal
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalPrazo = document.getElementById('modalPrazo');
+        const modalEtapa = document.getElementById('modalEtapa');
+        const modalClose = document.getElementById('modalClose');
+
+        document.querySelectorAll('.node').forEach(node => {
+            node.addEventListener('click', () => {
+                const step = node.dataset.step;
+                const data = stepsData[step];
+                modalTitle.textContent = data.title;
+                modalDesc.textContent = data.description;
+                modalPrazo.textContent = data.prazo;
+                modalEtapa.textContent = data.etapa;
+                modal.classList.add('active');
+            });
+        });
+
+        modalClose.addEventListener('click', () => modal.classList.remove('active'));
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // Scroll Reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        
+        function checkReveal() {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', checkReveal);
+        checkReveal();
+
+        // Form Submit
+        document.querySelector('.contact-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Mensagem enviada com sucesso! Em breve entrarei em contato.');
+        });
+    </script>
+</body>
+</html>
